@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aid Mubarak · Celebration</title>
+    <!-- Font Awesome 6 (free) for icons & effects -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Canvas Confetti for fireworks -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0f2027, #203a43, #2c5364);
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+            transition: background 0.5s ease;
+        }
+
+        /* Animated background particles */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" opacity="0.15"><path fill="%23ffd700" d="M70 70c20-20 50-20 70 0s20 50 0 70-50 20-70 0-20-50 0-70z"/><circle cx="150" cy="50" r="18" fill="%23ffaa33"/><circle cx="40" cy="160" r="25" fill="%23ffaa33"/></svg>');
+            background-size: 300px 300px;
+            background-repeat: repeat;
+            pointer-events: none;
+            z-index: 0;
+            animation: slowDrift 45s linear infinite alternate;
+        }
+
+        @keyframes slowDrift {
+            0% { background-position: 0 0; }
+            100% { background-position: 120px 80px; }
+        }
+
+        /* Floating elements animation */
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .float-item {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.6;
+            animation: float 8s infinite alternate;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-30px) rotate(10deg); }
+        }
+
+        /* Celebration toggle button */
+        .celebration-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: linear-gradient(45deg, #ffd966, #ffb347);
+            border: none;
+            border-radius: 50px;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2c1810;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.5), 0 0 0 2px #fff;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 2px solid white;
+        }
+
+        .celebration-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(255, 200, 0, 0.8), 0 0 0 4px #fff;
+        }
+
+        .celebration-toggle i {
+            font-size: 1.5rem;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* main card container */
+        .aid-wrapper {
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px) saturate(180%);
+            -webkit-backdrop-filter: blur(12px) saturate(180%);
+            border-radius: 4rem 2rem 4rem 2rem;
+            box-shadow: 0 30px 60px -10px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 215, 140, 0.4);
+            padding: 3rem 2rem;
+            border: 2px solid rgba(255, 215, 140, 0.3);
+            z-index: 2;
+            position: relative;
+        }
+
+        /* Sparkle effect on wrapper */
+        .aid-wrapper::after {
+            content: '✨✨✨';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            opacity: 0.5;
+            animation: sparkle 2s infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0.5; transform: translateX(-50%) scale(1); }
+            50% { opacity: 1; transform: translateX(-50%) scale(1.2); }
+        }
+
+        /* moving marquee - Arabic only */
+        .marquee-container {
+            width: 100%;
+            background: linear-gradient(90deg, #8b5a2b, #c96f3d, #b3521d);
+            padding: 1.5rem 0;
+            border-radius: 100px;
+            margin-bottom: 2rem;
+            border: 3px solid #ffd89c;
+            box-shadow: 0 15px 25px -8px #4f2c0e, 0 0 20px #ffaa33;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .marquee-text {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 3px 3px 0 #7a421b, 5px 5px 0 #2d1a07;
+            white-space: nowrap;
+            display: inline-block;
+            animation: scrollRightToLeft 12s linear infinite;
+            font-family: 'Amiri', 'Traditional Arabic', 'Segoe UI', sans-serif;
+            letter-spacing: 2px;
+        }
+
+        @keyframes scrollRightToLeft {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .marquee-container::before, .marquee-container::after {
+            content: "🌴";
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2rem;
+            z-index: 3;
+            background: #ffba7a;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+            box-shadow: 0 0 15px gold;
+            animation: pulse 1.5s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: translateY(-50%) scale(1); }
+            to { transform: translateY(-50%) scale(1.1); }
+        }
+
+        .marquee-container::before { left: 10px; }
+        .marquee-container::after { right: 10px; }
+
+        /* headings */
+        h1, h2, .section-head {
+            text-align: left;
+            font-family: 'Impact', 'Haettenschweiler', 'Arial Narrow Bold', sans-serif;
+            font-weight: 400;
+            font-size: 2.8rem;
+            letter-spacing: 2px;
+            background: linear-gradient(145deg, #ffd966, #ffb347, #ff8c42);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 2px 2px 0 #2c1810, 4px 4px 0 #00000055;
+            margin: 0.5rem 0 1.8rem 0;
+            border-bottom: 3px solid #ffb347;
+            padding-bottom: 0.5rem;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        h1:hover {
+            transform: translateX(10px);
+            text-shadow: 4px 4px 0 #2c1810, 8px 8px 0 #00000055;
+        }
+
+        /* album styles */
+        .album-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+            perspective: 2000px;
+        }
+
+        .album-page {
+            background: linear-gradient(145deg, #fff9e6, #ffe4bc);
+            padding: 1.2rem 1.2rem 1.5rem 1.2rem;
+            border-radius: 30px 10px 30px 10px;
+            box-shadow: 0 0 0 3px #fff, 0 0 0 6px #d4a373, 0 25px 40px -10px black;
+            transform: rotateY(0deg) rotateX(2deg);
+            transition: all 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+            position: relative;
+            animation: albumGlow 3s infinite alternate;
+        }
+
+        @keyframes albumGlow {
+            0% { box-shadow: 0 0 5px #fff, 0 0 15px #ffaa33, 0 0 25px #ff8c42, 0 25px 40px -10px black; }
+            100% { box-shadow: 0 0 15px #fff, 0 0 30px #ff5500, 0 0 45px #ffaa00, 0 25px 40px -5px black; }
+        }
+
+        .album-page:hover {
+            transform: rotateY(10deg) rotateX(0deg) translateY(-15px) scale(1.05);
+            box-shadow: 0 0 20px #fff, 0 0 40px #ffaa33, 0 0 60px #ff6a00, 0 30px 50px -8px black;
+        }
+
+        .album-page img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 20px 5px 20px 5px;
+            border: 4px solid white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+
+        .album-page:hover img {
+            transform: scale(1.02);
+            border-color: #ffd700;
+        }
+
+        .album-caption {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-top: 0.8rem;
+            color: #8b4513;
+            font-weight: bold;
+            text-shadow: 2px 2px 0 #ffd966;
+        }
+
+        /* memes grid with increased height */
+        .memes-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin: 2rem 0;
+            perspective: 2000px;
+        }
+
+        .memes-grid .album-page img {
+            height: 300px;
+            object-fit: cover;
+        }
+
+        @media (max-width: 900px) {
+            .memes-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 500px) {
+            .memes-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* individual images */
+        .image-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+            margin: 3rem 0;
+        }
+
+        .img-card {
+            background: #faeacb;
+            padding: 1rem 1rem 1.5rem 1rem;
+            border-radius: 40px 12px 40px 12px;
+            box-shadow: 0 25px 35px -10px #422b1b, 0 0 0 2px #fff1d0, 0 0 0 5px #af7c5b;
+            transition: all 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+            max-width: 500px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .img-card::before {
+            content: '✨';
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            font-size: 3rem;
+            opacity: 0.3;
+            animation: rotate 4s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .img-card:hover {
+            transform: rotate(1.2deg) scale(1.03) translateY(-12px);
+            box-shadow: 0 40px 50px -8px #221107, 0 0 0 3px #ffcd94, 0 0 0 7px #c8815e;
+        }
+
+        .img-card img {
+            width: 100%;
+            border-radius: 32px 6px 32px 6px;
+            border: 3px solid white;
+        }
+
+        .media-box {
+            background: rgba(255, 235, 200, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 60px 20px 60px 20px;
+            padding: 2rem;
+            margin: 2rem auto;
+            border: 2px solid #fdc78a;
+            max-width: 700px;
+            transition: all 0.3s ease;
+        }
+
+        .media-box:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 30px #ffd700;
+        }
+
+        video, audio {
+            width: 100%;
+            border-radius: 40px 12px 40px 12px;
+            box-shadow: 0 8px 18px #00000033, 0 0 0 3px #facf9f;
+        }
+
+        audio {
+            animation: softGlow 2.2s infinite alternate;
+        }
+
+        @keyframes softGlow {
+            0% { box-shadow: 0 0 5px #ffd27f, 0 0 0 3px #ebbc8b; }
+            100% { box-shadow: 0 0 25px #ffb05c, 0 0 0 5px #c94f1f; }
+        }
+
+        /* Select styling */
+        .aid-selector {
+            text-align: left;
+            margin: 3rem 0 1rem;
+            position: relative;
+        }
+
+        select {
+            font-size: 2rem;
+            padding: 1rem 3rem 1rem 2rem;
+            border: none;
+            background: linear-gradient(45deg, #a62d70, #c4513a);
+            color: white;
+            font-weight: bold;
+            border-radius: 80px 20px 80px 20px;
+            box-shadow: 0 0 0 4px #ffd966, 0 15px 30px -10px black;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 24 24' fill='white'><path d='M7 10l5 5 5-5z'/></svg>");
+            background-repeat: no-repeat;
+            background-position: left 1.5rem center;
+            background-size: 2rem;
+            cursor: pointer;
+            width: 350px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        select:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 0 6px #ffd966, 0 0 40px #ffaa33;
+        }
+
+        select:focus {
+            outline: none;
+            box-shadow: 0 0 0 8px #ffd966, 0 0 50px #ffaa33;
+            transform: scale(1.02);
+        }
+
+        select option {
+            background: #4f2733;
+            color: #fad1a8;
+            font-size: 1.7rem;
+        }
+
+        .icon-row {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 2rem 0;
+            color: #ffd966;
+            font-size: 2.5rem;
+            flex-wrap: wrap;
+        }
+
+        .icon-row i {
+            background: #ffffffaa;
+            padding: 0.8rem;
+            border-radius: 50%;
+            box-shadow: 0 0 0 3px #ffb347, 0 0 20px gold;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .icon-row i:hover {
+            transform: rotate(360deg) scale(1.2);
+            color: #ff8c42;
+            background: white;
+        }
+
+        /* Interactive greeting cards */
+        .greeting-cards {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .greeting-card {
+            background: linear-gradient(135deg, #ffd700, #ffa500);
+            padding: 1.5rem 2.5rem;
+            border-radius: 60px 15px 60px 15px;
+            color: #2c1810;
+            font-size: 1.8rem;
+            font-weight: bold;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid white;
+            animation: cardFloat 3s infinite alternate;
+        }
+
+        @keyframes cardFloat {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+
+        .greeting-card:hover {
+            transform: scale(1.1) translateY(-15px);
+            box-shadow: 0 20px 35px rgba(0,0,0,0.4);
+            background: linear-gradient(135deg, #ffa500, #ff4500);
+            color: white;
+        }
+
+        .footer-note {
+            margin-top: 4rem;
+            font-size: 1.3rem;
+            color: #ffd966;
+            text-align: center;
+            background: #2c1810aa;
+            padding: 1rem 3rem;
+            border-radius: 100px;
+            backdrop-filter: blur(4px);
+            border: 2px solid #ffb347;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .footer-note::before {
+            content: '✨';
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2rem;
+            animation: sparkleMove 2s infinite alternate;
+        }
+
+        .footer-note::after {
+            content: '✨';
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2rem;
+            animation: sparkleMove 2s infinite alternate-reverse;
+        }
+
+        @keyframes sparkleMove {
+            from { transform: translateY(-50%) scale(1); }
+            to { transform: translateY(-50%) scale(1.5); }
+        }
+
+        @media (max-width: 700px) {
+            h1 { font-size: 2.2rem; }
+            .marquee-text { font-size: 1.8rem; }
+            select { width: 280px; font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating decorative elements -->
+    <div class="floating-elements">
+        <div class="float-item" style="top: 10%; left: 5%;">🌙</div>
+        <div class="float-item" style="top: 20%; right: 8%;">⭐</div>
+        <div class="float-item" style="bottom: 15%; left: 10%;">✨</div>
+        <div class="float-item" style="bottom: 25%; right: 15%;">🕌</div>
+        <div class="float-item" style="top: 40%; left: 20%;">🍬</div>
+    </div>
+
+    <!-- Celebration toggle button -->
+    <button class="celebration-toggle" id="celebrationToggle">
+        <i class="fas fa-fire"></i>
+        <span id="toggleText">Celebration ON</span>
+        <i class="fas fa-sparkles"></i>
+    </button>
+
+    <div class="aid-wrapper">
+        <!-- Moving marquee - Arabic only -->
+        <div class="marquee-container">
+            <div class="marquee-text">🌴 تقبل الله منا ومنكم صالح الأعمال 🌴</div>
+        </div>
+
+        <!-- Icons -->
+        <div class="icon-row">
+            <i class="fas fa-star-and-crescent" onclick="triggerConfetti()"></i>
+            <i class="fas fa-hands-helping" onclick="triggerConfetti()"></i>
+            <i class="fas fa-heart" onclick="triggerConfetti()"></i>
+            <i class="fas fa-moon" onclick="triggerConfetti()"></i>
+            <i class="fas fa-candy-cane" onclick="triggerConfetti()"></i>
+        </div>
+
+        <!-- Interactive greeting cards -->
+        <div class="greeting-cards">
+            <div class="greeting-card" onclick="showMessage('Eid Mubarak! 🎉')">
+                🎉 Eid Mubarak!
+            </div>
+            <div class="greeting-card" onclick="showMessage('May your days be blessed! ✨')">
+                ✨ Blessed Days
+            </div>
+            <div class="greeting-card" onclick="showMessage('Happy Eid! 🎊')">
+                🎊 Happy Eid!
+            </div>
+        </div>
+
+        <!-- Main title -->
+        <h1 onclick="triggerConfetti()">✨ AID FITR MUBARAK ✨</h1>
+
+        <!-- Eid image -->
+        <div class="image-stack">
+            <div class="img-card" onclick="triggerConfetti()">
+                <img src="aidmubarak.jpeg" alt="aid mubarak">
+            </div>
+        </div>
+
+        <!-- Takbirat -->
+        <h1 onclick="triggerConfetti()">📢 TAKBIRAT AL-AID</h1>
+        <div class="media-box">
+            <video controls src="takbiraaat.mp4"></video>
+        </div>
+
+        <!-- Eid music -->
+        <h1 onclick="triggerConfetti()">🎵 AID MUSIC</h1>
+        <div class="media-box">
+            <audio controls src="aiiid saa2iid.mp4"></audio>
+        </div>
+
+        <!-- Sweets album -->
+        <h1 onclick="triggerConfetti()">🍬 SWEETS AID ALBUM 🍬</h1>
+        <div class="album-grid">
+            <div class="album-page" onclick="triggerConfetti()">
+                <img src="cokie6.jpeg" alt="cookie 6">
+                <div class="album-caption">🍪 Sweet 1</div>
+            </div>
+            <div class="album-page" onclick="triggerConfetti()">
+                <img src="cokie5.jpeg" alt="cookie 5">
+                <div class="album-caption">🍪 Sweet 2</div>
+            </div>
+            <div class="album-page" onclick="triggerConfetti()">
+                <img src="cokie3.jpeg" alt="cookie 3">
+                <div class="album-caption">🍪 Sweet 3</div>
+            </div>
+            <div class="album-page" onclick="triggerConfetti()">
+                <img src="cokie1.jpeg" alt="cookie 1">
+                <div class="album-caption">🍪 Sweet 4</div>
+            </div>
+            <div class="album-page" onclick="triggerConfetti()">
+                <img src="cokie2.jpeg" alt="cookie 2">
+                <div class="album-caption">🍪 Sweet 5</div>
+            </div>
+            <div class="album-page" onclick="triggerConfetti()">
+                <img src="cokie4.jpeg" alt="cookie 4">
+                <div class="album-caption">🍪 Sweet 6</div>
+            </div>
+        </div>
+
+        <!-- Memes album - with increased height -->
+        <h1 onclick="triggerConfetti()">😂 AID MEMES</h1>
+        <div class="memes-grid">
+            <div class="album-page" onclick="triggerConfetti()">
+                <img src="meme aid.jpeg" alt="meme aid">
+                <div class="album-caption">😂 Meme 1</div>
+            </div>
+            <div class="album-page" onclick="triggerConfetti()">
+                <img src="meme1.jpeg" alt="meme 1">
+                <div class="album-caption">😂 Meme 2</div>
+            </div>
+            <div class="album-page" onclick="triggerConfetti()">
+                <img src="meme2.jpeg" alt="meme 2">
+                <div class="album-caption">😂 Meme 3</div>
+            </div>
+            <div class="album-page" onclick="triggerConfetti()">
+                <img src="meme3.jpeg" alt="meme 3">
+                <div class="album-caption">😂 Meme 4</div>
+            </div>
+            <div class="album-page" onclick="triggerConfetti()">
+                <img src="meme4.jpeg" alt="meme 4">
+                <div class="album-caption">😂 Meme 5</div>
+            </div>
+            <div class="album-page" onclick="triggerConfetti()">
+                <img src="meme5.jpeg" alt="meme 5">
+                <div class="album-caption">😂 Meme 6</div>
+            </div>
+            <div class="album-page" onclick="triggerConfetti()">
+                <img src="meme6.jpeg" alt="meme 6">
+                <div class="album-caption">😂 Meme 7</div>
+            </div>
+            <div class="album-page" onclick="triggerConfetti()">
+                <img src="meme7.jpeg" alt="meme 7">
+                <div class="album-caption">😂 Meme 8</div>
+            </div>
+        </div>
+
+        <!-- Type of aid selector -->
+        <h1 onclick="triggerConfetti()">🎁 TYPE OF AID</h1>
+        <div class="aid-selector">
+            <form action="#">
+                <select name="aid-type" id="aidselect" onchange="handleAidChange(this)">
+                    <option value="lkbir">🌴 aid lkbir</option>
+                    <option value="sghir">🌴 aid sghir</option>
+                </select>
+            </form>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer-note" onclick="triggerConfetti()">
+            <i class="fas fa-sparkles"></i> Every year you are well <i class="fas fa-sparkles"></i>
+        </div>
+    </div>
+
+    <script>
+        // Confetti function
+        function triggerConfetti() {
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ffd700', '#ffa500', '#ff4500', '#ff1493', '#00ff00']
+            });
+            
+            // Add a second burst
+            setTimeout(() => {
+                confetti({
+                    particleCount: 50,
+                    spread: 100,
+                    origin: { y: 0.5, x: 0.3 }
+                });
+            }, 150);
+        }
+
+        // Show message function
+        function showMessage(msg) {
+            alert(msg);
+            triggerConfetti();
+        }
+
+        // Handle aid type change
+        function handleAidChange(select) {
+            const value = select.value;
+            
+            // Change background based on selection
+            document.body.style.transition = 'background 0.5s';
+            
+            if(value === 'lkbir') {
+                document.body.style.background = 'linear-gradient(145deg, #8b4513, #d2691e, #cd853f)';
+            } else {
+                document.body.style.background = 'linear-gradient(145deg, #0f2027, #203a43, #2c5364)';
+            }
+            
+            // Trigger confetti
+            triggerConfetti();
+            
+            // Reset background after 2 seconds
+            setTimeout(() => {
+                document.body.style.background = 'linear-gradient(145deg, #0f2027, #203a43, #2c5364)';
+            }, 2000);
+        }
+
+        // Celebration toggle
+        let celebrationsEnabled = true;
+        const toggleBtn = document.getElementById('celebrationToggle');
+        const toggleText = document.getElementById('toggleText');
+
+        toggleBtn.addEventListener('click', function() {
+            celebrationsEnabled = !celebrationsEnabled;
+            
+            if(celebrationsEnabled) {
+                toggleText.textContent = 'Celebration ON';
+                toggleBtn.style.background = 'linear-gradient(45deg, #ffd966, #ffb347)';
+                triggerConfetti();
+            } else {
+                toggleText.textContent = 'Celebration OFF';
+                toggleBtn.style.background = 'linear-gradient(45deg, #808080, #a9a9a9)';
+            }
+        });
+
+        // Override confetti function based on toggle
+        const originalTrigger = triggerConfetti;
+        triggerConfetti = function() {
+            if(celebrationsEnabled) {
+                originalTrigger();
+            }
+        };
+
+        // Welcome message on load
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                if(celebrationsEnabled) {
+                    triggerConfetti();
+                    showMessage('🎉 Welcome to Eid Celebration! 🎉');
+                }
+            }, 500);
+        });
+
+        // Add click handlers to all images
+        document.querySelectorAll('img').forEach(img => {
+            img.addEventListener('click', function(e) {
+                e.stopPropagation();
+                triggerConfetti();
+            });
+        });
+
+    </script>
+</body>
+</html>
